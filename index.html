@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Catch the Sale · Publi.nation</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FCF3D4;
+    --magenta: #E11D48;
+    --orange: #EA580C;
+    --yellow: #F5C518;
+    --blue: #1E40AF;
+    --pink: #EC4899;
+    --green: #10B981;
+    --black: #1A1A1A;
+    --gray: #6B7280;
+    --gray-light: #E5E7EB;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--magenta);
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--black);
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  #app {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .screen.active { display: flex; }
+  .display { font-family: 'Archivo Black', sans-serif; font-style: italic; line-height: 0.95; letter-spacing: -0.02em; }
+  .kicker { font-size: 12px; letter-spacing: 0.2em; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
+
+  /* TELA 1: SPLASH */
+  #s-splash { background: var(--magenta); color: var(--cream); }
+  #s-splash .kicker { color: var(--yellow); }
+  #s-splash .title { font-size: clamp(48px, 10vw, 96px); margin-bottom: 8px; }
+  #s-splash .subtitle { font-size: clamp(20px, 3vw, 28px); font-style: italic; margin-bottom: 48px; opacity: 0.9; }
+  #s-splash .cta {
+    background: var(--cream);
+    color: var(--black);
+    border: none;
+    padding: 24px 64px;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 32px;
+    letter-spacing: 0.05em;
+    border-radius: 100px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+  }
+  #s-splash .cta:active { transform: translateY(4px); box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+  #s-splash .footer { position: absolute; bottom: 24px; font-size: 14px; color: var(--cream); opacity: 0.7; }
+
+  /* TELA 2: LEAD CAPTURE */
+  #s-lead { background: var(--cream); }
+  #s-lead .title { font-size: clamp(28px, 5vw, 44px); color: var(--black); margin-bottom: 12px; max-width: 600px; }
+  #s-lead .subtitle { font-size: 16px; color: var(--gray); margin-bottom: 32px; max-width: 500px; }
+  #s-lead form { width: 100%; max-width: 480px; }
+  #s-lead input {
+    width: 100%;
+    padding: 18px 20px;
+    border: 2px solid var(--black);
+    border-radius: 12px;
+    font-size: 18px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    background: white;
+    outline: none;
+  }
+  #s-lead input:focus { border-color: var(--magenta); }
+  #s-lead .lgpd { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--gray); margin-top: 8px; margin-bottom: 20px; text-align: left; }
+  #s-lead .lgpd input[type=checkbox] { width: auto; margin: 2px 4px 0 0; flex-shrink: 0; }
+  #s-lead .cta {
+    width: 100%;
+    background: var(--black);
+    color: var(--cream);
+    border: none;
+    padding: 20px;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  #s-lead .cta:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* TELA 3: TUTORIAL */
+  #s-tutorial { background: var(--cream); color: var(--black); }
+  #s-tutorial .title { font-size: clamp(32px, 6vw, 56px); margin-bottom: 32px; }
+  #s-tutorial .rules { display: flex; flex-direction: column; gap: 16px; max-width: 500px; width: 100%; margin-bottom: 32px; }
+  #s-tutorial .rule {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: white;
+    border-radius: 16px;
+    padding: 16px 20px;
+    border: 2px solid var(--black);
+    text-align: left;
+  }
+  #s-tutorial .rule .icon { font-size: 40px; flex-shrink: 0; }
+  #s-tutorial .rule .text { font-size: 16px; font-weight: 600; }
+  #s-tutorial .rule .points { font-family: 'Archivo Black', sans-serif; font-style: italic; font-size: 18px; margin-left: auto; }
+  #s-tutorial .rule.good { background: #DCFCE7; }
+  #s-tutorial .rule.gold { background: #FEF3C7; }
+  #s-tutorial .rule.bad { background: #FEE2E2; }
+  #s-tutorial .rule.boost { background: #DBEAFE; }
+  #s-tutorial .cta {
+    background: var(--magenta);
+    color: var(--cream);
+    border: none;
+    padding: 20px 48px;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 24px;
+    border-radius: 100px;
+    cursor: pointer;
+  }
+
+  /* TELA 4: COUNTDOWN */
+  #s-count { background: var(--magenta); color: var(--cream); }
+  #s-count .number { font-size: clamp(150px, 30vw, 300px); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+  }
+
+  /* TELA 5: GAME */
+  #s-game { background: var(--cream); padding: 0; }
+  #s-game .hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  #s-game .timer {
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 36px;
+    background: var(--black);
+    color: var(--cream);
+    padding: 8px 20px;
+    border-radius: 100px;
+  }
+  #s-game .hud-stats {
+    background: var(--black);
+    color: var(--cream);
+    padding: 10px 16px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 140px;
+  }
+  #s-game .hud-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  #s-game .hud-line .hud-lbl {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    opacity: 0.6;
+  }
+  #s-game .hud-line .score {
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 24px;
+    color: var(--green);
+  }
+  #s-game .hud-line.small .hud-val {
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--magenta);
+  }
+  #s-game .hud-line .hud-val.sales {
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--yellow);
+  }
+  #s-game .hud-line.big {
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 4px;
+    margin-top: 2px;
+  }
+  #s-game .hud-line.big .hud-lbl {
+    font-size: 10px;
+    opacity: 1;
+  }
+  #s-game .hud-line.big .score {
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 28px;
+    color: var(--green);
+  }
+  #s-game .brand-corner-live {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,0,0,0.8);
+    color: var(--cream);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: live-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes live-pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16,185,129,0.7); }
+    50% { opacity: 0.6; box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+  }
+  .toast {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(40px);
+    background: var(--black);
+    color: var(--cream);
+    padding: 12px 20px;
+    border-radius: 12px;
+    border-left: 4px solid var(--green);
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.3s ease-out;
+    max-width: 80%;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.alert { border-left-color: var(--magenta); }
+  .toast.success { border-left-color: var(--green); }
+  .toast.info { border-left-color: var(--blue); }
+  #s-game .timer.warning { background: var(--magenta); animation: shake 0.5s infinite; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  #s-game .score {
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 36px;
+    color: var(--black);
+  }
+  #s-game .combo {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--orange);
+    color: var(--cream);
+    padding: 8px 24px;
+    border-radius: 100px;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 20px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 10;
+    pointer-events: none;
+  }
+  #s-game .combo.active { opacity: 1; }
+  #gameCanvas { display: block; background: var(--cream); }
+
+  /* FLOATING TEXTS */
+  .floater {
+    position: absolute;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 28px;
+    pointer-events: none;
+    z-index: 100;
+    animation: floatUp 0.8s ease-out forwards;
+  }
+  .floater.plus { color: var(--green); }
+  .floater.big { color: var(--orange); font-size: 36px; }
+  .floater.minus { color: var(--magenta); }
+  .floater.boost { color: var(--blue); }
+  @keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-80px); opacity: 0; }
+  }
+
+  /* TELA 6: RESULT */
+  #s-result { background: var(--cream); }
+  #s-result .kicker { color: var(--magenta); }
+  #s-result .score-label { font-size: 18px; color: var(--gray); margin-bottom: 8px; font-weight: 600; }
+  #s-result .score-big { font-size: clamp(80px, 18vw, 160px); color: var(--black); margin-bottom: 16px; }
+  #s-result .breakdown {
+    background: white;
+    border: 2px solid var(--black);
+    border-radius: 16px;
+    padding: 20px 28px;
+    margin-bottom: 24px;
+    font-size: 15px;
+    max-width: 380px;
+    width: 100%;
+  }
+  #s-result .breakdown div { display: flex; justify-content: space-between; padding: 4px 0; }
+  #s-result .breakdown div.total { border-top: 2px solid var(--black); margin-top: 8px; padding-top: 12px; font-weight: 800; font-size: 18px; }
+  #s-result .rank { font-family: 'Archivo Black', sans-serif; font-style: italic; font-size: clamp(24px, 4vw, 36px); color: var(--magenta); margin-bottom: 24px; }
+  #s-result .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  #s-result button {
+    padding: 16px 28px;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 18px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+  }
+  #s-result .primary { background: var(--magenta); color: var(--cream); }
+  #s-result .secondary { background: var(--black); color: var(--cream); }
+  #s-result .tertiary { background: transparent; color: var(--black); border: 2px solid var(--black); }
+
+  .confetti {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    animation: confetti-fall 2s linear forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-50px) rotate(0); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* TELA 7: PITCH PUBLITECH */
+  #s-pitch { background: var(--black); color: var(--cream); padding: 32px; }
+  #s-pitch .pitch-kicker { color: var(--orange); font-size: 12px; letter-spacing: 0.3em; font-weight: 700; margin-bottom: 16px; }
+  #s-pitch .pitch-title { font-family: 'Archivo Black', sans-serif; font-style: italic; font-size: clamp(40px, 8vw, 80px); margin-bottom: 20px; line-height: 0.95; }
+  #s-pitch .pitch-title .highlight { color: var(--magenta); }
+  #s-pitch .pitch-body { font-size: clamp(16px, 2.5vw, 22px); max-width: 600px; line-height: 1.5; opacity: 0.9; margin-bottom: 32px; }
+  #s-pitch .stat {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #s-pitch .stat .item {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px 24px;
+    min-width: 140px;
+  }
+  #s-pitch .stat .num { font-family: 'Archivo Black', sans-serif; font-style: italic; font-size: 36px; color: var(--yellow); }
+  #s-pitch .stat .lbl { font-size: 12px; opacity: 0.7; }
+  #s-pitch .projection {
+    width: 100%;
+    max-width: 720px;
+    margin: 16px 0 24px;
+    padding: 24px;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+  }
+  #s-pitch .proj-kicker {
+    color: var(--yellow);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  #s-pitch .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 700px) {
+    #s-pitch .proj-grid { grid-template-columns: 1fr; }
+  }
+  #s-pitch .proj-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: left;
+  }
+  #s-pitch .proj-card.highlight {
+    background: var(--magenta);
+  }
+  #s-pitch .proj-card.mega {
+    background: var(--orange);
+    transform: scale(1.02);
+    box-shadow: 0 8px 24px rgba(234,88,12,0.4);
+  }
+  #s-pitch .proj-lbl {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    opacity: 0.85;
+    margin-bottom: 6px;
+  }
+  #s-pitch .proj-val {
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: clamp(20px, 3.5vw, 32px);
+    line-height: 1;
+    color: var(--cream);
+  }
+  #s-pitch .proj-card.mega .proj-val { color: white; }
+  #s-pitch .proj-note {
+    font-size: 11px;
+    opacity: 0.5;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  #s-pitch .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  #s-pitch button {
+    padding: 18px 32px;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 20px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+  }
+  #s-pitch .primary { background: var(--magenta); color: var(--cream); }
+  #s-pitch .secondary { background: transparent; color: var(--cream); border: 2px solid var(--cream); }
+
+  /* RANKING */
+  #s-rank { background: var(--cream); padding: 24px; }
+  #s-rank .title { font-size: clamp(28px, 5vw, 44px); margin-bottom: 20px; }
+  #s-rank .list {
+    background: white;
+    border: 2px solid var(--black);
+    border-radius: 16px;
+    padding: 12px;
+    max-width: 500px;
+    width: 100%;
+    margin-bottom: 24px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  #s-rank .row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border-bottom: 1px solid var(--gray-light);
+  }
+  #s-rank .row:last-child { border-bottom: none; }
+  #s-rank .row.me { background: var(--yellow); border-radius: 8px; }
+  #s-rank .pos { font-family: 'Archivo Black', sans-serif; font-style: italic; font-size: 24px; width: 40px; }
+  #s-rank .pos.gold { color: #F5C518; }
+  #s-rank .pos.silver { color: #94A3B8; }
+  #s-rank .pos.bronze { color: #B45309; }
+  #s-rank .info { flex: 1; text-align: left; }
+  #s-rank .info .name { font-weight: 700; font-size: 16px; }
+  #s-rank .info .comp { font-size: 12px; color: var(--gray); }
+  #s-rank .pts { font-family: 'Archivo Black', sans-serif; font-style: italic; font-size: 24px; color: var(--magenta); }
+  #s-rank .ctas { display: flex; gap: 12px; }
+  #s-rank button {
+    padding: 16px 28px;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 18px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+  }
+  #s-rank .primary { background: var(--magenta); color: var(--cream); }
+  #s-rank .secondary { background: var(--black); color: var(--cream); }
+
+  /* ADMIN BUTTON */
+  #adminBtn {
+    position: fixed;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.4);
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    font-size: 10px;
+    border-radius: 4px;
+    z-index: 1000;
+    cursor: pointer;
+    opacity: 0.5;
+  }
+
+  /* DETALHE BRAND */
+  .brand-corner {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-family: 'Archivo Black', sans-serif;
+    font-style: italic;
+    font-size: 16px;
+    letter-spacing: 0.05em;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TELA 1: SPLASH -->
+  <div class="screen active" id="s-splash">
+    <div class="kicker">PUBLI.NATION × WEB SUMMIT RIO 2026</div>
+    <div class="display title">CATCH<br>THE SALE</div>
+    <div class="display subtitle">veja quanto um afiliado pode vender pra sua marca.</div>
+    <button class="cta" onclick="go('lead')">JOGAR</button>
+    <div class="footer">🏆 Top 1 do Web Summit ganha um iPhone</div>
+  </div>
+
+  <!-- TELA 2: LEAD CAPTURE -->
+  <div class="screen" id="s-lead">
+    <div class="kicker" style="color: var(--magenta);">PRIMEIRO, A GENTE SE CONHECE</div>
+    <div class="display title">Entra pra disputa.</div>
+    <div class="subtitle">Seu nome aparece no ranking. Top 10 do dia ganha boné Publi. Top 1 do evento, um iPhone.</div>
+    <form id="leadForm" onsubmit="submitLead(event)">
+      <input type="text" id="leadName" placeholder="Seu nome completo" required minlength="3">
+      <input type="email" id="leadEmail" placeholder="E-mail corporativo" required>
+      <input type="text" id="leadCompany" placeholder="Empresa onde trabalha" required minlength="2">
+      <input type="text" id="leadRole" placeholder="Seu cargo (ex: Gerente de Marketing)" required minlength="2">
+      <label class="lgpd">
+        <input type="checkbox" id="leadLGPD" required>
+        <span>Topa que a gente use seu contato pra falar de PubliTech e mkt de influência? <strong>Pode descadastrar a qualquer hora.</strong></span>
+      </label>
+      <button type="submit" class="cta">COMEÇAR</button>
+    </form>
+  </div>
+
+  <!-- TELA 3: TUTORIAL -->
+  <div class="screen" id="s-tutorial">
+    <div class="display title">você é a marca</div>
+    <div class="subtitle" style="font-size:15px; color:var(--gray); max-width:540px; margin-bottom:24px;">
+      Em 60 segundos, um afiliado vai vender produtos da sua marca. Você lucra pelas vendas, paga uma % de comissão pro creator. A PubliTech rastreia tudo — e bloqueia bots.
+    </div>
+    <div class="rules">
+      <div class="rule good">
+        <div class="icon">💰</div>
+        <div class="text">Venda rastreada<br><small>R$100 venda · R$10 comissão</small></div>
+        <div class="points">+R$90</div>
+      </div>
+      <div class="rule gold">
+        <div class="icon">🛍️</div>
+        <div class="text">Venda high-ticket<br><small>R$500 venda · R$50 comissão</small></div>
+        <div class="points">+R$450</div>
+      </div>
+      <div class="rule bad">
+        <div class="icon">🚫</div>
+        <div class="text">Bot / chargeback<br><small>NÃO toque, prejuízo!</small></div>
+        <div class="points">-R$50</div>
+      </div>
+      <div class="rule boost">
+        <div class="icon">⏱️</div>
+        <div class="text">Otimização do algoritmo<br><small>+5 segundos</small></div>
+        <div class="points">+5s</div>
+      </div>
+    </div>
+    <button class="cta" onclick="go('count')">BORA VENDER</button>
+  </div>
+
+  <!-- TELA 4: COUNTDOWN -->
+  <div class="screen" id="s-count">
+    <div class="display number" id="countNumber">3</div>
+  </div>
+
+  <!-- TELA 5: GAME -->
+  <div class="screen" id="s-game">
+    <div class="hud">
+      <div class="hud-stats">
+        <div class="hud-line"><span class="hud-lbl">VENDAS</span><span class="hud-val sales" id="salesDisplay">R$ 0</span></div>
+        <div class="hud-line small"><span class="hud-lbl">COMISSÃO PAGA</span><span class="hud-val commission" id="commDisplay">R$ 0</span></div>
+        <div class="hud-line big"><span class="hud-lbl">SEU LUCRO</span><span class="score" id="scoreDisplay">R$ 0</span></div>
+      </div>
+      <div class="brand-corner-live">
+        <div class="pulse-dot"></div>
+        <span>PUBLITECH · LIVE</span>
+      </div>
+      <div class="timer" id="timerDisplay">60</div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div class="combo" id="comboDisplay">VOCÊ TÁ ON FIRE! 🔥</div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- TELA 6: RESULT -->
+  <div class="screen" id="s-result">
+    <div class="kicker">FIM DE JOGO</div>
+    <div class="score-label">Você fez</div>
+    <div class="display score-big" id="finalScore">0</div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="display rank" id="rankPosition">—</div>
+    <div class="ctas">
+      <button class="primary" onclick="go('pitch')">CONTINUAR →</button>
+      <button class="tertiary" onclick="restartGame()">JOGAR DE NOVO</button>
+    </div>
+  </div>
+
+  <!-- TELA 7: PITCH PUBLITECH -->
+  <div class="screen" id="s-pitch">
+    <div class="pitch-kicker">PRESTA ATENÇÃO NUMA COISA</div>
+    <div class="display pitch-title">1 afiliado<br>pode vender<br><span class="highlight"><span id="captured">0</span></span><br>pra sua marca.</div>
+    <div class="pitch-body" style="margin-bottom:16px;">
+      Em 60 segundos no jogo. <strong>1 pessoa</strong>. <strong>1 cupom</strong>. E você só pagou <strong>R$ <span id="commPaid">0</span></strong> em comissão.
+    </div>
+
+    <!-- PROJEÇÃO DE ESCALA -->
+    <div class="projection">
+      <div class="proj-kicker">AGORA IMAGINA NA VIDA REAL</div>
+      <div class="proj-grid">
+        <div class="proj-card">
+          <div class="proj-lbl">1 AFILIADO · 1 DIA</div>
+          <div class="proj-val" id="projDay">R$ 0</div>
+        </div>
+        <div class="proj-card highlight">
+          <div class="proj-lbl">1 AFILIADO · 1 MÊS</div>
+          <div class="proj-val" id="projMonth">R$ 0</div>
+        </div>
+        <div class="proj-card mega">
+          <div class="proj-lbl">10 AFILIADOS · 1 MÊS</div>
+          <div class="proj-val" id="proj10">R$ 0</div>
+        </div>
+      </div>
+      <div class="proj-note">
+        * baseado no que você gerou em 60s no jogo, escalado para o ritmo real de 1 afiliado top da PubliTech.
+      </div>
+    </div>
+
+    <div class="pitch-body" style="font-size:18px; max-width:560px; color:var(--yellow); font-weight:600; margin-top:24px;">
+      Sem chargeback. Sem comissão pra bot. Pagando <strong>só por venda real</strong>.
+    </div>
+    <div class="ctas">
+      <button class="primary" onclick="requestDemo()">QUERO AFILIADOS VENDENDO PRA MIM</button>
+      <button class="secondary" onclick="go('rank')">VER RANKING</button>
+    </div>
+  </div>
+
+  <!-- RANKING -->
+  <div class="screen" id="s-rank">
+    <div class="display title">ranking de hoje</div>
+    <div class="list" id="rankList"></div>
+    <div class="ctas">
+      <button class="primary" onclick="restartGame()">JOGAR DE NOVO</button>
+      <button class="secondary" onclick="go('splash')">VOLTAR AO INÍCIO</button>
+    </div>
+  </div>
+
+</div>
+
+<button id="adminBtn" onclick="adminMenu()">admin</button>
+
+<script>
+// ============ STATE ============
+const state = {
+  currentScreen: 'splash',
+  lead: null,
+  gameTime: 60,
+  score: 0,
+  captured: 0,
+  totalDropped: 0,
+  combo: 0,
+  comboActive: false,
+  entities: [],
+  lastSpawn: 0,
+  spawnInterval: 1000,
+  animationId: null,
+  startTime: 0,
+};
+
+const SCREENS = ['splash', 'lead', 'tutorial', 'count', 'game', 'result', 'pitch', 'rank'];
+
+// ============ NAVIGATION ============
+function go(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-' + screen).classList.add('active');
+  state.currentScreen = screen;
+
+  if (screen === 'count') startCountdown();
+  if (screen === 'rank') renderRanking();
+}
+
+// ============ LEAD CAPTURE ============
+function submitLead(e) {
+  e.preventDefault();
+  state.lead = {
+    name: document.getElementById('leadName').value.trim(),
+    email: document.getElementById('leadEmail').value.trim(),
+    company: document.getElementById('leadCompany').value.trim(),
+    role: document.getElementById('leadRole').value.trim(),
+    lgpd: true,
+    timestamp: new Date().toISOString(),
+    deviceId: getDeviceId(),
+  };
+
+  // salva lead
+  const leads = JSON.parse(localStorage.getItem('publi_leads') || '[]');
+  leads.push(state.lead);
+  localStorage.setItem('publi_leads', JSON.stringify(leads));
+
+  go('tutorial');
+}
+
+function getDeviceId() {
+  let id = localStorage.getItem('publi_device_id');
+  if (!id) {
+    id = 'd_' + Math.random().toString(36).slice(2, 11);
+    localStorage.setItem('publi_device_id', id);
+  }
+  return id;
+}
+
+// ============ COUNTDOWN ============
+function startCountdown() {
+  const el = document.getElementById('countNumber');
+  let n = 3;
+  el.textContent = n;
+  playBeep(660);
+  const tick = setInterval(() => {
+    n--;
+    if (n === 0) {
+      el.textContent = 'GO!';
+      playBeep(880);
+      setTimeout(() => {
+        clearInterval(tick);
+        go('game');
+        startGame();
+      }, 600);
+    } else {
+      el.textContent = n;
+      playBeep(660);
+    }
+  }, 1000);
+}
+
+// ============ GAME ============
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// Tipos de entidade — economia de marca + creator
+const ENTITY_TYPES = {
+  sale: {
+    emoji: '💰',
+    saleValue: 100,        // valor que entra pra marca
+    commission: 10,         // % paga ao creator (R$)
+    color: '#10B981',
+    size: 64,
+    weight: 50
+  },
+  bigSale: {
+    emoji: '🛍️',
+    saleValue: 500,
+    commission: 50,
+    color: '#F5C518',
+    size: 80,
+    weight: 8
+  },
+  fraud: {
+    emoji: '🚫',
+    saleValue: 0,
+    commission: 0,
+    fraudCost: 50,         // custo de chargeback
+    color: '#E11D48',
+    size: 64,
+    weight: 35
+  },
+  boost: {
+    emoji: '⏱️',
+    addTime: 5,
+    color: '#1E40AF',
+    size: 70,
+    weight: 4
+  },
+};
+
+function spawnEntity() {
+  const totalWeight = Object.values(ENTITY_TYPES).reduce((s, t) => s + t.weight, 0);
+  let r = Math.random() * totalWeight;
+  let type = 'sale';
+  for (const [key, t] of Object.entries(ENTITY_TYPES)) {
+    if (r < t.weight) { type = key; break; }
+    r -= t.weight;
+  }
+
+  const t = ENTITY_TYPES[type];
+  const elapsed = (Date.now() - state.startTime) / 1000;
+  const speedMult = 1 + Math.min(elapsed / 60, 1) * 1.5; // até 2.5x velocidade
+
+  state.entities.push({
+    type,
+    x: Math.random() * (canvas.width - t.size) + t.size / 2,
+    y: -t.size,
+    vy: (2 + Math.random() * 2) * speedMult,
+    size: t.size,
+    captured: false,
+    spawnTime: Date.now(),
+  });
+
+  if (type === 'sale' || type === 'bigSale') state.totalDropped++;
+  if (type === 'fraud') state.totalFrauds = (state.totalFrauds || 0) + 1;
+}
+
+function startGame() {
+  state.gameTime = 60;
+  state.totalSales = 0;       // vendas brutas (R$)
+  state.totalCommission = 0;  // comissão paga (R$)
+  state.totalFraudCost = 0;   // prejuízo de fraude (R$)
+  state.score = 0;            // lucro líquido = vendas - comissão - fraude
+  state.captured = 0;
+  state.totalDropped = 0;
+  state.totalFrauds = 0;
+  state.fraudsBlocked = 0;
+  state.combo = 0;
+  state.comboActive = false;
+  state.entities = [];
+  state.lastSpawn = 0;
+  state.startTime = Date.now();
+  toastIndex = 0;
+
+  updateHUD();
+  startToastLoop();
+
+  const loop = () => {
+    if (state.currentScreen !== 'game') return;
+    update();
+    draw();
+    state.animationId = requestAnimationFrame(loop);
+  };
+  loop();
+
+  // timer
+  const timerInterval = setInterval(() => {
+    if (state.currentScreen !== 'game') {
+      clearInterval(timerInterval);
+      return;
+    }
+    state.gameTime--;
+    updateHUD();
+    if (state.gameTime <= 0) {
+      clearInterval(timerInterval);
+      endGame();
+    }
+  }, 1000);
+}
+
+function update() {
+  // spawn
+  const elapsed = (Date.now() - state.startTime) / 1000;
+  const interval = Math.max(300, 1000 - elapsed * 12);
+  if (Date.now() - state.lastSpawn > interval) {
+    spawnEntity();
+    state.lastSpawn = Date.now();
+  }
+
+  // move entities
+  state.entities = state.entities.filter(e => {
+    e.y += e.vy;
+    const stillAlive = e.y < canvas.height + e.size && !e.captured;
+    if (!stillAlive && !e.captured && e.type === 'fraud') {
+      // fraude saiu sem ser clicada = bloqueada pela PubliTech
+      state.fraudsBlocked = (state.fraudsBlocked || 0) + 1;
+    }
+    return stillAlive;
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  state.entities.forEach(e => {
+    const t = ENTITY_TYPES[e.type];
+    ctx.font = `${t.size}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // sombra
+    ctx.shadowColor = 'rgba(0,0,0,0.2)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 4;
+    ctx.fillText(t.emoji, e.x, e.y);
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+  });
+}
+
+canvas.addEventListener('touchstart', handleTap, { passive: false });
+canvas.addEventListener('mousedown', handleTap);
+
+function handleTap(e) {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const points = e.touches ? Array.from(e.touches) : [e];
+
+  points.forEach(p => {
+    const x = (p.clientX - rect.left);
+    const y = (p.clientY - rect.top);
+
+    // hit test
+    for (let i = state.entities.length - 1; i >= 0; i--) {
+      const ent = state.entities[i];
+      if (ent.captured) continue;
+      const dx = x - ent.x;
+      const dy = y - ent.y;
+      if (Math.sqrt(dx * dx + dy * dy) < ent.size / 2 + 10) {
+        captureEntity(ent, x, y);
+        break;
+      }
+    }
+  });
+}
+
+function captureEntity(ent, x, y) {
+  ent.captured = true;
+  const t = ENTITY_TYPES[ent.type];
+
+  if (ent.type === 'fraud') {
+    state.totalFraudCost += t.fraudCost;
+    state.score -= t.fraudCost;
+    state.combo = 0;
+    state.comboActive = false;
+    document.getElementById('comboDisplay').classList.remove('active');
+    showFloater(x, y, `-R$${t.fraudCost}`, 'minus');
+    showToast('⚠️ Chargeback! Você pagou comissão pra um bot', 'alert');
+    playBeep(220, 0.15);
+    vibrate(50);
+  } else if (ent.type === 'boost') {
+    state.gameTime += t.addTime;
+    showFloater(x, y, `+${t.addTime}s`, 'boost');
+    showToast('⚡ Algoritmo otimizado — +5s de tempo', 'info');
+    playBeep(1200, 0.1);
+    playBeep(1500, 0.1, 100);
+    vibrate(30);
+  } else {
+    let saleValue = t.saleValue;
+    let commission = t.commission;
+    if (state.comboActive) {
+      saleValue = Math.floor(saleValue * 1.5);
+      commission = Math.floor(commission * 1.5);
+    }
+    const profit = saleValue - commission;
+    state.totalSales += saleValue;
+    state.totalCommission += commission;
+    state.score += profit;
+    state.captured++;
+    state.combo++;
+
+    if (state.combo >= 5 && !state.comboActive) {
+      state.comboActive = true;
+      document.getElementById('comboDisplay').classList.add('active');
+      showToast('🚀 Streak de conversões — próximas vendas ×1.5', 'success');
+    }
+
+    showFloater(x, y, `+R$${saleValue} venda`, ent.type === 'bigSale' ? 'big' : 'plus');
+    playBeep(ent.type === 'bigSale' ? 880 : 600, 0.1);
+    vibrate(20);
+  }
+
+  updateHUD();
+}
+
+function showFloater(x, y, text, cls) {
+  const f = document.createElement('div');
+  f.className = 'floater ' + cls;
+  f.textContent = text;
+  f.style.left = x + 'px';
+  f.style.top = y + 'px';
+  document.getElementById('s-game').appendChild(f);
+  setTimeout(() => f.remove(), 800);
+}
+
+function updateHUD() {
+  document.getElementById('salesDisplay').textContent = 'R$ ' + (state.totalSales || 0).toLocaleString('pt-BR');
+  document.getElementById('commDisplay').textContent = 'R$ ' + (state.totalCommission || 0).toLocaleString('pt-BR');
+  document.getElementById('scoreDisplay').textContent = 'R$ ' + Math.max(0, state.score).toLocaleString('pt-BR');
+  const t = document.getElementById('timerDisplay');
+  t.textContent = state.gameTime;
+  if (state.gameTime <= 10) t.classList.add('warning');
+  else t.classList.remove('warning');
+}
+
+// ============ PUBLITECH TOASTS ============
+const TOAST_MESSAGES = [
+  { type: 'success', text: () => `💸 Você pagou R$ ${state.totalCommission} de comissão e vendeu R$ ${state.totalSales}` },
+  { type: 'success', text: () => `🛡️ PubliTech bloqueou ${state.fraudsBlocked || 0} bots da sua conta` },
+  { type: 'info', text: () => {
+    const m = state.totalSales > 0 ? Math.round((1 - state.totalCommission / state.totalSales) * 100) : 0;
+    return `📈 Sua margem está em ${m}% — saudável!`;
+  }},
+  { type: 'success', text: () => `💰 Cada R$1 em comissão virou R$${state.totalCommission > 0 ? Math.round(state.totalSales / state.totalCommission) : 0} em venda` },
+  { type: 'info', text: () => `🎯 Marcas na PubliTech têm ROAS médio de 8x` },
+  { type: 'info', text: () => `🚀 Top creators vendem 10x mais que a média` },
+  { type: 'success', text: () => `✨ PubliTech roda 24/7 — você só por 60s` },
+  { type: 'alert', text: () => `🔥 Comissão variável = você só paga quando vende` },
+];
+
+let toastIndex = 0;
+let toastInterval = null;
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  // force reflow
+  void t.offsetWidth;
+  t.classList.add('visible');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove('visible'), 2500);
+}
+
+function startToastLoop() {
+  // primeiro toast aos 8s
+  setTimeout(showNextToast, 8000);
+  toastInterval = setInterval(showNextToast, 11000);
+}
+
+function showNextToast() {
+  if (state.currentScreen !== 'game') {
+    clearInterval(toastInterval);
+    return;
+  }
+  const msg = TOAST_MESSAGES[toastIndex % TOAST_MESSAGES.length];
+  toastIndex++;
+  showToast(msg.text(), msg.type);
+}
+
+function endGame() {
+  cancelAnimationFrame(state.animationId);
+
+  // precisão = % de vendas capturadas em relação ao que caiu
+  const precision = state.totalDropped > 0 ? state.captured / state.totalDropped : 0;
+  const bonus = 1 + precision * 0.8;
+  const baseProfit = Math.max(0, state.score);
+  const finalScore = Math.floor(baseProfit * bonus);
+
+  // salva no ranking
+  const ranking = JSON.parse(localStorage.getItem('publi_ranking') || '[]');
+  ranking.push({
+    name: state.lead.name,
+    company: state.lead.company,
+    role: state.lead.role,
+    email: state.lead.email,
+    score: finalScore,
+    totalSales: state.totalSales,
+    totalCommission: state.totalCommission,
+    captured: state.captured,
+    timestamp: new Date().toISOString(),
+  });
+  ranking.sort((a, b) => b.score - a.score);
+  localStorage.setItem('publi_ranking', JSON.stringify(ranking));
+
+  // posição
+  const myPos = ranking.findIndex(r => r.timestamp === ranking[ranking.length - 1].timestamp) + 1;
+  const idxAfterSort = ranking.findIndex(r => r.score === finalScore && r.email === state.lead.email);
+  const pos = idxAfterSort + 1;
+
+  state.lastScore = finalScore;
+  state.lastPrecision = Math.round(precision * 100);
+  state.lastBonus = bonus;
+  state.lastPos = pos;
+
+  // exibe
+  const margin = state.totalSales > 0 ? Math.round((1 - state.totalCommission / state.totalSales) * 100) : 0;
+  document.getElementById('finalScore').textContent = 'R$ ' + finalScore.toLocaleString('pt-BR');
+  document.getElementById('breakdown').innerHTML = `
+    <div><span>💰 Vendas geradas</span><span><strong>R$ ${state.totalSales.toLocaleString('pt-BR')}</strong></span></div>
+    <div><span>🎁 Comissão paga aos creators</span><span style="color:var(--magenta)">− R$ ${state.totalCommission.toLocaleString('pt-BR')}</span></div>
+    <div><span>🚫 Prejuízo com chargeback</span><span style="color:var(--magenta)">− R$ ${state.totalFraudCost || 0}</span></div>
+    <div><span>📈 Bônus de performance</span><span>× ${bonus.toFixed(2)}</span></div>
+    <div class="total"><span>SEU LUCRO LÍQUIDO</span><span style="color:var(--green)">R$ ${finalScore.toLocaleString('pt-BR')}</span></div>
+    <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--gray-light); font-size:13px; color:var(--gray); display:flex; justify-content:space-between;"><span>Margem</span><span>${margin}%</span></div>
+    <div style="font-size:13px; color:var(--gray); display:flex; justify-content:space-between;"><span>Conversões rastreadas</span><span>${state.captured}</span></div>
+    <div style="font-size:13px; color:var(--gray); display:flex; justify-content:space-between;"><span>Bots bloqueados pela PubliTech</span><span>${state.fraudsBlocked || 0}</span></div>
+  `;
+  document.getElementById('captured').textContent = 'R$ ' + state.totalSales.toLocaleString('pt-BR');
+  const commPaid = document.getElementById('commPaid'); if (commPaid) commPaid.textContent = state.totalCommission.toLocaleString('pt-BR');
+
+  // Projeção de escala — assume que 60s no jogo = ritmo de 1 afiliado top em 1 dia
+  // (na vida real, top affiliates fecham várias vendas/dia consolidadas)
+  // 1 dia = sales atuais (jogador comprimiu o dia em 60s)
+  // 1 mês útil = 22 dias
+  // 10 afiliados = ×10
+  const salesPerDay = state.totalSales;
+  const salesPerMonth = salesPerDay * 22;
+  const salesTeam = salesPerMonth * 10;
+
+  const fmt = (n) => 'R$ ' + Math.round(n).toLocaleString('pt-BR');
+  const fmtCompact = (n) => {
+    if (n >= 1000000) return 'R$ ' + (n / 1000000).toFixed(1).replace('.', ',') + ' mi';
+    if (n >= 1000) return 'R$ ' + (n / 1000).toFixed(0) + 'K';
+    return fmt(n);
+  };
+
+  const projDay = document.getElementById('projDay'); if (projDay) projDay.textContent = fmt(salesPerDay);
+  const projMonth = document.getElementById('projMonth'); if (projMonth) projMonth.textContent = fmtCompact(salesPerMonth);
+  const proj10 = document.getElementById('proj10'); if (proj10) proj10.textContent = fmtCompact(salesTeam);
+
+  let rankText = `Você está em #${pos} no ranking de hoje`;
+  if (pos === 1) rankText = '🥇 Você é o(a) #1 do dia!';
+  else if (pos === 2) rankText = '🥈 Você é o(a) #2 do dia!';
+  else if (pos === 3) rankText = '🥉 Você é o(a) #3 do dia!';
+  else if (pos <= 10) rankText = `Top 10 do dia! Vai ganhar um boné Publi 🧢`;
+  document.getElementById('rankPosition').textContent = rankText;
+
+  if (pos <= 10) launchConfetti();
+
+  setTimeout(() => go('result'), 500);
+}
+
+function launchConfetti() {
+  const colors = ['#E11D48', '#EA580C', '#F5C518', '#1E40AF', '#EC4899', '#10B981'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = (Math.random() * 100) + '%';
+      c.style.top = '0';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 2000);
+    }, i * 30);
+  }
+}
+
+// ============ RANKING ============
+function renderRanking() {
+  const ranking = JSON.parse(localStorage.getItem('publi_ranking') || '[]');
+  const top = ranking.slice(0, 20);
+  const list = document.getElementById('rankList');
+
+  if (top.length === 0) {
+    list.innerHTML = '<div style="padding: 24px; color: var(--gray);">Ranking vazio. Seja o primeiro!</div>';
+    return;
+  }
+
+  list.innerHTML = top.map((r, i) => {
+    const pos = i + 1;
+    const cls = pos === 1 ? 'gold' : pos === 2 ? 'silver' : pos === 3 ? 'bronze' : '';
+    const isMe = state.lead && r.email === state.lead.email && r.score === state.lastScore;
+    return `
+      <div class="row ${isMe ? 'me' : ''}">
+        <div class="pos ${cls}">${pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : '#' + pos}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(r.name)}</div>
+          <div class="comp">${escapeHtml(r.role || '')}${r.role ? ' · ' : ''}${escapeHtml(r.company)}</div>
+        </div>
+        <div class="pts">R$ ${r.score.toLocaleString('pt-BR')}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function escapeHtml(t) {
+  const d = document.createElement('div');
+  d.textContent = t;
+  return d.innerHTML;
+}
+
+// ============ DEMO REQUEST ============
+function requestDemo() {
+  const demos = JSON.parse(localStorage.getItem('publi_demos') || '[]');
+  demos.push({
+    lead: state.lead,
+    score: state.lastScore,
+    timestamp: new Date().toISOString(),
+  });
+  localStorage.setItem('publi_demos', JSON.stringify(demos));
+  alert('🎉 Anotamos seu interesse! Alguém da Publi vai te procurar no stand. (Em produção: notifica o comercial no Slack)');
+  go('rank');
+}
+
+// ============ AUDIO ============
+let audioCtx;
+function playBeep(freq, dur = 0.1, delay = 0) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    setTimeout(() => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'square';
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }, delay);
+  } catch (e) {}
+}
+
+function vibrate(ms) {
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
+
+// ============ RESTART ============
+function restartGame() {
+  go('tutorial');
+}
+
+// ============ ADMIN ============
+function adminMenu() {
+  const opts = prompt(
+    'Admin:\n1. Exportar leads (CSV)\n2. Exportar ranking (CSV)\n3. Limpar tudo\n4. Ver dados (console)\n\nDigite o número:'
+  );
+  if (opts === '1') exportCsv('publi_leads', 'leads');
+  else if (opts === '2') exportCsv('publi_ranking', 'ranking');
+  else if (opts === '3') {
+    if (confirm('Tem certeza? Apaga leads + ranking.')) {
+      localStorage.removeItem('publi_leads');
+      localStorage.removeItem('publi_ranking');
+      localStorage.removeItem('publi_demos');
+      alert('Limpo!');
+    }
+  } else if (opts === '4') {
+    console.log('LEADS:', JSON.parse(localStorage.getItem('publi_leads') || '[]'));
+    console.log('RANKING:', JSON.parse(localStorage.getItem('publi_ranking') || '[]'));
+    console.log('DEMOS:', JSON.parse(localStorage.getItem('publi_demos') || '[]'));
+    alert('Abra o console (F12) pra ver.');
+  }
+}
+
+function exportCsv(key, filename) {
+  const data = JSON.parse(localStorage.getItem('publi_' + key) || '[]');
+  if (data.length === 0) { alert('Sem dados.'); return; }
+  const headers = Object.keys(data[0]);
+  const csv = [
+    headers.join(','),
+    ...data.map(row => headers.map(h => `"${String(row[h] || '').replace(/"/g, '""')}"`).join(','))
+  ].join('\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `publi_${filename}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// validate form button enable
+['leadName', 'leadEmail', 'leadCompany', 'leadRole', 'leadLGPD'].forEach(id => {
+  document.getElementById(id).addEventListener('input', validateLead);
+  document.getElementById(id).addEventListener('change', validateLead);
+});
+function validateLead() {
+  const form = document.getElementById('leadForm');
+  const btn = form.querySelector('.cta');
+  btn.disabled = !form.checkValidity();
+}
+validateLead();
+
+// prevent zoom on double tap
+document.addEventListener('gesturestart', e => e.preventDefault());
+</script>
+</body>
+</html>
